@@ -6,6 +6,9 @@ SilverStripe\CMS\Controllers\ContentController:
     - Sunnysideup\WebpackRequirementsBackend\Control\WebpackPageControllerExtension
 
 Sunnysideup\WebpackRequirementsBackend\View\RequirementsBackendForWebpack:
+  # dev tasks (e.g. /dev/tasks/*) are not part of the theme build
+  classes_to_exclude:
+    - SilverStripe\Dev\DevelopmentAdmin
   domains_to_ignore:
     - "fonts.googleapis.com"
     - "maps.googleapis.com"
