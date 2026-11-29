@@ -122,7 +122,7 @@ class RequirementsBackendForWebpack extends Requirements_Backend
 
     public static function is_themed_request(): bool
     {
-        if (Config::inst()->get(SSViewer::class, 'theme_enabled') && Config::inst()->get(Configuration::class, 'enabled') && Controller::has_curr()) {
+        if (Config::inst()->get(SSViewer::class, 'theme_enabled') && Config::inst()->get(Configuration::class, 'enabled') && Controller::curr() !== null) {
             $controller = Controller::curr();
             foreach (Config::inst()->get(static::class, 'classes_to_exclude') as $class) {
                 if ($controller instanceof $class) {
@@ -181,7 +181,7 @@ class RequirementsBackendForWebpack extends Requirements_Backend
     {
         $startsWith = $this->Config()->get('files_starts_with_ignore');
         foreach ($startsWith as $start) {
-            if (strpos($file, $start) === 0) {
+            if (str_starts_with($file, $start)) {
                 return true;
             }
         }

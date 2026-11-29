@@ -100,7 +100,7 @@ class Configuration
             $array = SSViewer::get_themes();
             if (! empty($array)) {
                 foreach ($array as $theme) {
-                    if ($theme && false !== strpos($theme, '$') && false !== strpos($theme, 'silverstripe/admin')) {
+                    if ($theme && str_contains($theme, '$') && str_contains($theme, 'silverstripe/admin')) {
                         break;
                     } else {
                         $theme = '';
