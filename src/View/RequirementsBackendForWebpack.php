@@ -12,7 +12,6 @@ use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Convert;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\Dev\TaskRunner;
 use SilverStripe\View\Requirements_Backend;
 use SilverStripe\View\SSViewer;
 use Sunnysideup\WebpackRequirementsBackend\Api\Configuration;
@@ -133,7 +132,7 @@ class RequirementsBackendForWebpack extends Requirements_Backend
                 }
             }
 
-            return ! $controller instanceof LeftAndMain && ! $controller instanceof TaskRunner;
+            return ! $controller instanceof LeftAndMain;
         }
 
         return false;
