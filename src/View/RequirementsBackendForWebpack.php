@@ -156,7 +156,7 @@ class RequirementsBackendForWebpack extends Requirements_Backend
 
     public function shouldFileBeIgnored(string $file): bool
     {
-        if(str_starts_with((string) $file, 'https://')) {
+        if(str_starts_with($file, 'https://')) {
             return true;
         }
         $toIgnore = $this->Config()->get('files_to_ignore');
