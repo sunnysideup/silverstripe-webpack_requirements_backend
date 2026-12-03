@@ -154,13 +154,7 @@ class Configuration
     public function HasWebpackBuild(): bool
     {
         $folder = $this->WebpackFolderOnFileSystem();
-        foreach (['app.js', 'main.css'] as $file) {
-            if (file_exists($folder . '/' . $file) || file_exists($folder . '/' . $file . '.gz')) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(['app.js', 'main.css'], fn($file) => file_exists($folder . '/' . $file) || file_exists($folder . '/' . $file . '.gz'));
     }
 
     /**
