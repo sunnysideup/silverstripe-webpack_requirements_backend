@@ -30,9 +30,12 @@ class WebpackPageControllerExtension extends Extension
         return $this->getWebpackFile($this->getOwner()->Config()->get('distilled_file_base_name_css') . '.css');
     }
 
+    /**
+     * Only present for builds with a separate runtime chunk. Empty if the build has none.
+     */
     public function AppVendorJSLocation(?bool $strict = false): string
     {
-        return $this->getWebpackFile($this->getOwner()->Config()->get('distilled_file_base_name_js_vendor') . '.js', false);
+        return Injector::inst()->get(Configuration::class)->getOptionalWebpackFile($this->getOwner()->Config()->get('distilled_file_base_name_js_vendor') . '.js');
     }
 
     public function AppJSLocation(): string
@@ -55,9 +58,9 @@ class WebpackPageControllerExtension extends Extension
         return Injector::inst()->get(Configuration::class)->WebpackFolderOnFrontEnd();
     }
 
-    protected function getWebpackFile(string $file, ?bool $break = true): string
+    protected function getWebpackFile(string $file): string
     {
-        return Injector::inst()->get(Configuration::class)->getWebpackFile($file, $break);
+        return Injector::inst()->get(Configuration::class)->getWebpackFile($file);
     }
 
     protected function WebpackFolderOnFileSystem(?bool $break = true): string

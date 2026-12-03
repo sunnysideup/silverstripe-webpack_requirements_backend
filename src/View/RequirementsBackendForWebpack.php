@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sunnysideup\WebpackRequirementsBackend\View;
 
 use Override;
+use RuntimeException;
 use SilverStripe\Admin\LeftAndMain;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
@@ -116,6 +117,15 @@ class RequirementsBackendForWebpack extends Requirements_Backend
                 foreach ($requirementsJSFiles as $jsFile) {
                     Injector::inst()->get(NoteRequiredFiles::class)->noteFileRequired($jsFile, 'js');
                 }
+            }
+
+            // requirements have been taken over (and noted above), so there must be a build to replace them
+            $configuration = Injector::inst()->get(Configuration::class);
+            if (! $configuration->HasWebpackBuild()) {
+                throw new RuntimeException(
+                    'No webpack build found in ' . $configuration->WebpackFolderOnFileSystem()
+                    . '. Build the theme (e.g. vendor/bin/webpack build) or turn off this module.'
+                );
             }
         }
 

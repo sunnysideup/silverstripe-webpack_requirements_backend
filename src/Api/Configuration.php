@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\WebpackRequirementsBackend\Api;
 
+use RuntimeException;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Config\Configurable;
@@ -150,6 +151,18 @@ class Configuration
         return false;
     }
 
+    public function HasWebpackBuild(): bool
+    {
+        $folder = $this->WebpackFolderOnFileSystem();
+        foreach (['app.js', 'main.css'] as $file) {
+            if (file_exists($folder . '/' . $file) || file_exists($folder . '/' . $file . '.gz')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * @return string e.g. resources/themes/app_dist
      */
@@ -158,34 +171,37 @@ class Configuration
         return ModuleResourceLoader::resourceURL($this->WebpackFolderOnFileSystem(false));
     }
 
-    public function getWebpackFile(string $file, ?bool $break = true): string
+    /**
+     * Returns the URL of a file in the webpack folder, or an empty string if it does not exist.
+     */
+    public function getOptionalWebpackFile(string $file): string
     {
         foreach (['.gz',  ''] as $extension) {
             $fileLocation = $this->WebpackFolderOnFileSystem() . '/' . $file . $extension;
             if (file_exists($fileLocation)) {
-                $hash = filemtime($fileLocation);
-
-                return $this->WebpackFolderOnFrontEnd() . '/' . $file . '?x=' . $hash;
+                return $this->WebpackFolderOnFrontEnd() . '/' . $file . '?x=' . filemtime($fileLocation);
             }
-        }
-
-        $filenameWithoutExtension = pathinfo($file, PATHINFO_FILENAME);
-        if ('app' !== $filenameWithoutExtension) {
-            return $this->getWebpackFile(str_replace($filenameWithoutExtension, 'app', $file), $break);
-        }
-
-        if ($break && Director::isDev()) {
-            user_error('Could not find: ' . $fileLocation . ' based on FOLDER: ' . $this->WebpackFolderOnFileSystem() . ' and provided file: ' . $file);
         }
 
         return '';
     }
 
-    /**
-     * @param bool $withBase include baseFolder?
-     *
-     * @return string return /var/www/html/themes/app_dist
-     */
+    public function getWebpackFile(string $file): string
+    {
+        $url = $this->getOptionalWebpackFile($file);
+        if ('' === $url) {
+            // e.g. main.css can be app.css when css is imported from the js entry
+            $filenameWithoutExtension = pathinfo($file, PATHINFO_FILENAME);
+            if ('app' !== $filenameWithoutExtension) {
+                return $this->getWebpackFile(str_replace($filenameWithoutExtension, 'app', $file));
+            }
+
+            throw new RuntimeException('Could not find: ' . $file . ' in FOLDER: ' . $this->WebpackFolderOnFileSystem());
+        }
+
+        return $url;
+    }
+
     public function WebpackFolderOnFileSystem(?bool $withBase = true): string
     {
         $location = '';
